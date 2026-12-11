@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مخطط الرحلات الذكي | Smart Travel Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --indigo:#6366f1; --sky:#0ea5e9; --pink:#f472b6;
+    --ink:#0f172a; --muted:#64748b; --line:rgba(15,23,42,.08);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; padding:28px 14px 70px;
+    font-family:'Tajawal','Segoe UI',Tahoma,Arial,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(1100px 560px at 88% -12%, #312e81 0%, rgba(49,46,129,0) 55%),
+      radial-gradient(900px 520px at -12% 102%, #075985 0%, rgba(7,89,133,0) 55%),
+      linear-gradient(160deg,#0b1220,#111a2e 55%,#0b1220);
+    display:flex; justify-content:center;
+  }
+  .orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0}
+  .orb.a{width:460px;height:460px;background:#6366f1;top:-150px;right:-120px;opacity:.5;animation:f1 16s ease-in-out infinite}
+  .orb.b{width:400px;height:400px;background:#0ea5e9;bottom:-160px;left:-140px;opacity:.45;animation:f2 20s ease-in-out infinite}
+  .orb.c{width:280px;height:280px;background:#f472b6;top:38%;left:62%;opacity:.22;animation:f1 24s ease-in-out infinite reverse}
+  @keyframes f1{50%{transform:translate3d(-34px,44px,0) scale(1.1)}}
+  @keyframes f2{50%{transform:translate3d(46px,-36px,0) scale(1.14)}}
+
+  .wrap{position:relative;z-index:1;width:100%;max-width:640px}
+
+  .card{
+    background:rgba(255,255,255,.92);
+    backdrop-filter:blur(20px) saturate(150%);
+    -webkit-backdrop-filter:blur(20px) saturate(150%);
+    border:1px solid rgba(255,255,255,.7);
+    border-radius:28px; padding:30px 26px 26px;
+    box-shadow:0 30px 70px -20px rgba(2,6,23,.65), inset 0 1px 0 rgba(255,255,255,.9);
+    animation:pop .55s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(20px) scale(.98)}to{opacity:1;transform:none}}
+
+  .pill{display:flex;width:max-content;margin:0 auto 16px;gap:8px;align-items:center;
+    background:linear-gradient(135deg,rgba(99,102,241,.16),rgba(14,165,233,.16));
+    color:#4338ca;font-weight:700;font-size:13px;padding:7px 16px;border-radius:999px;
+    border:1px solid rgba(99,102,241,.22)}
+  .dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.18)}
+
+  h1{margin:0 0 8px;text-align:center;font-size:29px;font-weight:800;letter-spacing:-.3px;line-height:1.3}
+  h1 .ico-wrap{display:inline-block;vertical-align:-4px;margin-inline-end:6px}
+  h1 .ico-wrap .ico{width:30px;height:30px;color:#6366f1}
+  h1 span{background:linear-gradient(120deg,#6366f1,#0ea5e9 55%,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+  p.sub{margin:0 0 24px;text-align:center;color:var(--muted);font-size:15px;line-height:1.65}
+
+  .field{margin-bottom:15px}
+  label{display:flex;align-items:center;gap:7px;margin:0 0 7px;font-weight:700;font-size:14.5px;color:#1e293b}
+  .ico{width:17px;height:17px;flex:0 0 auto;color:#6366f1}
+  .cost .lbl{display:flex;align-items:center;gap:7px}
+  .cost .lbl .ico{color:#047857}
+  label .hint{font-weight:500;color:#94a3b8;font-size:12.5px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+  input,select{
+    width:100%;padding:14px 16px;font-size:16px;font-family:inherit;color:var(--ink);
+    background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;outline:none;
+    transition:border-color .18s, box-shadow .18s;
+  }
+  input::placeholder{color:#b6c1d1}
+  input:focus,select:focus{border-color:#818cf8;box-shadow:0 0 0 4px rgba(99,102,241,.14)}
+  .selwrap{position:relative}
+  .selwrap select{appearance:none;-webkit-appearance:none;padding-left:40px}
+  .selwrap .chev{position:absolute;top:50%;left:14px;transform:translateY(-50%);color:#94a3b8;font-size:13px;pointer-events:none}
+
+  .btn{width:100%;margin-top:22px;padding:16px;border:0;border-radius:16px;font-family:inherit;
+    font-size:17.5px;font-weight:800;color:#fff;cursor:pointer;position:relative;overflow:hidden;
+    background:linear-gradient(120deg,#6366f1,#0ea5e9);
+    box-shadow:0 16px 32px -12px rgba(79,70,229,.85);
+    transition:transform .15s, box-shadow .15s, filter .15s}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 20px 38px -14px rgba(79,70,229,.95)}
+  .btn:active{transform:translateY(0)}
+  .btn:disabled{cursor:wait;transform:none;filter:brightness(.97)}
+  .btn .spin{display:none;width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.45);
+    border-top-color:#fff;animation:spin .7s linear infinite;vertical-align:-3px;margin-left:8px}
+  .btn.loading .spin{display:inline-block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  #result{margin-top:24px}
+
+  .skeleton{background:#fff;border-radius:22px;padding:22px 20px;border:1px solid var(--line)}
+  .sk{height:14px;border-radius:8px;margin-bottom:12px;
+    background:linear-gradient(90deg,#eef2f7 25%,#e2e8f0 37%,#eef2f7 63%);background-size:400% 100%;
+    animation:sh 1.3s ease infinite}
+  @keyframes sh{0%{background-position:100% 50%}100%{background-position:0 50%}}
+
+  .trip{position:relative;background:#fff;border-radius:22px;padding:24px 20px 20px;border:1px solid var(--line);
+    box-shadow:0 24px 48px -26px rgba(2,6,23,.55);animation:pop .5s cubic-bezier(.2,.8,.2,1) both;overflow:hidden}
+  .trip::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;
+    background:linear-gradient(90deg,#6366f1,#0ea5e9,#f472b6)}
+  .trip h2{margin:4px 0 12px;font-size:22px;font-weight:800;line-height:1.4}
+  .chip{display:inline-flex;gap:6px;align-items:center;background:#eef2ff;color:#4338ca;
+    border-radius:999px;padding:5px 13px;font-size:13px;font-weight:700;margin-bottom:16px}
+
+  .timeline{position:relative;padding-inline-start:24px;margin:0 0 4px}
+  .timeline::before{content:"";position:absolute;inset-inline-start:5px;top:10px;bottom:10px;width:2px;
+    background:linear-gradient(#c7d2fe,#bae6fd)}
+  .day{position:relative;padding:7px 0;font-size:15px;line-height:1.7;color:#334155}
+  .day::before{content:"";position:absolute;inset-inline-start:-24px;top:15px;width:12px;height:12px;
+    border-radius:50%;background:#fff;border:2.5px solid #6366f1}
+  .day b{color:#4338ca;font-weight:800}
+
+  .cost{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;
+    padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#ecfdf5,#f0fdfa);border:1px solid #a7f3d0}
+  .cost .lbl{color:#065f46;font-weight:700;font-size:14px}
+  .cost .val{color:#047857;font-weight:800;font-size:20px;white-space:nowrap}
+
+  .warn{display:flex;gap:9px;align-items:flex-start;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;border-radius:16px;padding:12px 14px;margin-top:14px;font-size:14px;line-height:1.75}
+  .bkbox{margin-top:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:6px 12px}
+  .bk{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:#475569;padding:6px 2px;border-bottom:1px dashed #e2e8f0}
+  .bk:last-child{border-bottom:0}
+  .links{display:flex;gap:10px;margin-top:16px}
+  .lbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;border-radius:14px;padding:14px 12px;font-size:15px;font-weight:800;transition:transform .15s ease}
+  .lbtn .ico{width:19px;height:19px}
+  .lbtn.fly{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;box-shadow:0 10px 22px rgba(99,102,241,.30)}
+  .lbtn.htl{background:#fff;color:#1e293b;border:1.5px solid #cbd5e1;box-shadow:0 8px 18px rgba(15,23,42,.08)}
+  .lbtn:hover{transform:translateY(-1px)}
+  .why{margin-top:14px;padding:14px 16px;border-radius:16px;background:#f8fafc;
+    border-inline-start:4px solid #818cf8;color:#334155;font-size:14.5px;line-height:1.8}
+  .why b{display:block;margin-bottom:4px;color:#4338ca;font-size:13.5px}
+
+  .links{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+  .links a{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;
+    padding:14px 10px;border-radius:16px;font-weight:800;font-size:15px;color:#fff;
+    transition:transform .15s, box-shadow .15s}
+  .links a:hover{transform:translateY(-2px)}
+  .a-hotel{background:linear-gradient(135deg,#6366f1,#8b5cf6);box-shadow:0 14px 26px -14px rgba(99,102,241,.95)}
+  .a-flight{background:linear-gradient(135deg,#0ea5e9,#22d3ee);box-shadow:0 14px 26px -14px rgba(14,165,233,.95)}
+
+  .err{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:16px;
+    padding:16px;text-align:center;font-weight:700;font-size:14.5px;line-height:1.7}
+
+  .foot{text-align:center;color:rgba(255,255,255,.55);font-size:12.5px;margin-top:18px;letter-spacing:.2px}
+
+
+  .hidden{display:none !important}
+
+  .bookcard{margin-top:18px;background:#fff;border-radius:22px;padding:22px 20px;border:1px solid var(--line);
+    box-shadow:0 24px 48px -26px rgba(2,6,23,.55);animation:pop .45s cubic-bezier(.2,.8,.2,1) both}
+  .bookcard h3{margin:0 0 4px;font-size:18px;font-weight:800}
+  .bookcard .bsub{margin:0 0 16px;color:#64748b;font-size:13.5px}
+  .bookcard .field{margin-bottom:12px}
+  .bookcard label{font-size:13.5px}
+  .btn2{width:100%;margin-top:8px;padding:15px;border:0;border-radius:16px;font-family:inherit;
+    font-size:16.5px;font-weight:800;color:#fff;cursor:pointer;
+    background:linear-gradient(120deg,#059669,#10b981);
+    box-shadow:0 16px 32px -14px rgba(5,150,105,.9);
+    transition:transform .15s, box-shadow .15s}
+  .btn2:hover{transform:translateY(-2px)}
+  .btn2:disabled{cursor:wait;opacity:.85;transform:none}
+
+  .confirm{background:#fff;border-radius:22px;padding:26px 22px;text-align:center;border:1px solid var(--line);
+    box-shadow:0 24px 48px -26px rgba(2,6,23,.55);animation:pop .45s cubic-bezier(.2,.8,.2,1) both}
+  .tick{width:64px;height:64px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#059669,#10b981);color:#fff;font-size:32px;font-weight:800;
+    box-shadow:0 16px 30px -12px rgba(5,150,105,.9)}
+  .confirm h3{margin:0 0 6px;font-size:20px;font-weight:800}
+  .confirm p{margin:0 0 14px;color:#64748b;font-size:14px;line-height:1.8}
+  .ref{display:inline-block;background:#ecfdf5;border:1.5px dashed #6ee7b7;color:#047857;
+    border-radius:14px;padding:10px 20px;font-size:19px;font-weight:800;letter-spacing:1.5px;direction:ltr}
+  .tickico{width:32px;height:32px;color:#fff}
+  .ref-lbl{display:block;color:#059669;font-size:12.5px;font-weight:700;margin-bottom:6px}
+
+  @media(max-width:480px){
+    h1{font-size:25px}
+    .card{padding:24px 18px 20px;border-radius:24px}
+    .links{grid-template-columns:1fr}
+    .row{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
+
+<div class="wrap">
+  <div class="card">
+    <div class="pill"><span class="dot"></span> مدعوم بالذكاء الاصطناعي</div>
+    <h1><span class="ico-wrap"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2.5 11 13"/><path d="M21.5 2.5 15 21l-4-8-8-4z"/></svg></span> مخطط <span>الرحلات الذكي</span></h1>
+    <p class="sub">قولّي تفضلي إيه، والذكاء الاصطناعي يجهّزلك رحلة كاملة في ثواني</p>
+
+    <form id="form">
+      <div class="field">
+        <label for="destination"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> عايزة تسافري فين؟ <span class="hint">(سيبيها فاضية لو مش عارفة)</span></label>
+        <input id="destination" name="destination" placeholder="مثلاً: دهب">
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="budget"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg> الميزانية (جنيه)</label>
+          <input id="budget" name="budget" type="number" min="1" value="15000" required>
+        </div>
+        <div class="field">
+          <label for="days"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/></svg> عدد الأيام</label>
+          <input id="days" name="days" type="number" min="1" max="30" value="5" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="style"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M15.8 8.2 14 14l-5.8 1.8L10 10z"/></svg> نوع الرحلة</label>
+        <div class="selwrap">
+          <select id="style" name="style">
+            <option value="adventure">مغامرات</option>
+            <option value="relax">استرخاء</option>
+          </select>
+          <span class="chev">▼</span>
+        </div>
+      </div>
+
+      <button id="btn" class="btn" type="submit">رشّحلي رحلة <span class="spin"></span></button>
+    </form>
+
+    <div id="result"></div>
+
+    <div id="booking" class="bookcard hidden">
+      <h3>احجزي الرحلة دي</h3>
+      <p class="bsub">اكملي بياناتك وأحنا نأكّدلك الحجز على طول</p>
+      <form id="bookForm">
+        <div class="field">
+          <label for="bname"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> الاسم بالكامل</label>
+          <input id="bname" name="bname" placeholder="مثلاً: اسراء النجار" required>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="bphone"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg> رقم الموبايل</label>
+            <input id="bphone" name="bphone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" required>
+          </div>
+          <div class="field">
+            <label for="bpeople"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg> عدد الأفراد</label>
+            <input id="bpeople" name="bpeople" type="number" min="1" max="20" value="1" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="bdate"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/></svg> تاريخ السفر</label>
+          <input id="bdate" name="bdate" type="date" required>
+        </div>
+        <button class="btn2" id="bookBtn" type="submit">تأكيد الحجز</button>
+      </form>
+    </div>
+
+    <div id="confirm" class="hidden"></div>
+  </div>
+  <p class="foot">Smart Travel Planner · مدعوم بـ n8n + Google Gemini</p>
+</div>
+
+<script>
+const WEBHOOK_URL = "https://esraa-travel.app.n8n.cloud/webhook/travel-planner";
+const BOOKING_URL = "https://esraa-travel.app.n8n.cloud/webhook/booking";
+
+const form = document.getElementById("form");
+const btn = document.getElementById("btn");
+const result = document.getElementById("result");
+const booking = document.getElementById("booking");
+const confirmBox = document.getElementById("confirm");
+let lastPlan = null;
+
+function esc(s){const d=document.createElement("div");d.textContent=String(s??"");return d.innerHTML}
+
+function skeleton(){
+  result.innerHTML = `<div class="skeleton">
+    <div class="sk" style="width:55%"></div>
+    <div class="sk" style="width:32%;height:22px;border-radius:999px"></div>
+    <div class="sk"></div><div class="sk" style="width:88%"></div>
+    <div class="sk" style="width:72%"></div>
+    <div class="sk" style="width:80%;height:44px;border-radius:14px;margin-top:18px"></div>
+  </div>`;
+}
+
+function render(t){
+  const days = (t.itinerary||[]).map(d =>
+    `<div class="day"><b>اليوم ${esc(d.day)}:</b> ${esc(d.plan)}</div>`).join("");
+
+  result.innerHTML = `<div class="trip">
+    <h2>${esc(t.title)}</h2>
+    ${t.destination ? `<div class="chip"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(t.destination)}</div>` : ""}
+    ${t.feasible === false ? `<div class="warn"><svg class="ico" style="width:18px;height:18px;color:#dc2626;margin-top:2px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><span>الميزانية دي أقل من التكلفة الحقيقية للرحلة. أقل مبلغ واقعي حوالي <b>${esc(t.estimated_cost)} جنيه</b>، فحسبنالك الخطة على الأساس ده.</span></div>` : ""}
+    <div class="timeline">${days}</div>
+    <div class="cost">
+      <span class="lbl"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg> التكلفة التقريبية</span>
+      <span class="val">${esc(t.estimated_cost)} جنيه</span>
+    </div>
+    ${(t.cost_breakdown&&t.cost_breakdown.length)?`<div class="bkbox">${t.cost_breakdown.map(b=>`<div class="bk"><span>${esc(b.item)}</span><span>${esc(b.amount)} جنيه</span></div>`).join("")}</div>`:""}
+    <div class="why"><b>ليه الرحلة دي؟</b>${esc(t.why_this_trip)}</div>
+    ${(t.flight_link||t.hotel_link)?`<div class="links">${t.flight_link?`<a class="lbtn fly" href="${esc(t.flight_link)}" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5a2.1 2.1 0 0 0-3-3L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>أسعار الطيران</a>`:""}${t.hotel_link?`<a class="lbtn htl" href="${esc(t.hotel_link)}" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V7l7-4 7 4v14"/><path d="M17 11h4v10"/><path d="M7 21v-4h6v4"/></svg>أسعار الفنادق</a>`:""}</div>`:""}
+
+  </div>`;
+
+  lastPlan = t;
+  confirmBox.classList.add("hidden");
+  booking.classList.remove("hidden");
+  booking.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  btn.disabled = true; btn.classList.add("loading"); btn.textContent = "بجهزلك الرحلة... ";
+  btn.appendChild(Object.assign(document.createElement("span"),{className:"spin"}));
+  skeleton();
+  const payload = {
+    destination: form.destination.value.trim(),
+    budget: Number(form.budget.value),
+    days: Number(form.days.value),
+    style: form.style.value
+  };
+  try {
+    const res = await fetch(WEBHOOK_URL, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    render(await res.json());
+  } catch (err) {
+    result.innerHTML = '<div class="err">حصلت مشكلة، اتأكدي من رابط الـ Webhook وإن الـ Workflow Active وجربي تاني.</div>';
+  } finally {
+    btn.disabled = false; btn.classList.remove("loading"); btn.textContent = "رشّحلي رحلة";
+  }
+});
+
+/* ===== الحجز ===== */
+function makeRef(){
+  const r = Math.random().toString(36).toUpperCase().slice(2,7);
+  return "TRV-" + r;
+}
+
+document.getElementById("bookForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("bookBtn");
+  const t = lastPlan || {};
+  const payload = {
+    booking_id: makeRef(),
+    name: document.getElementById("bname").value.trim(),
+    phone: document.getElementById("bphone").value.trim(),
+    people: Number(document.getElementById("bpeople").value),
+    travel_date: document.getElementById("bdate").value,
+    destination: t.destination || "",
+    title: t.title || "",
+    days: Number(form.days.value),
+    budget: Number(form.budget.value),
+    style: form.style.value,
+    estimated_cost: t.estimated_cost || ""
+  };
+
+  btn.disabled = true; btn.textContent = "بنأكّد الحجز...";
+  try {
+    const res = await fetch(BOOKING_URL, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+
+    booking.classList.add("hidden");
+    confirmBox.innerHTML = `<div class="confirm">
+      <div class="tick"><svg class="tickico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <h3>تم الحجز بنجاح</h3>
+      <p>${esc(payload.title)}<br>
+      ${esc(payload.people)} أفراد · ${esc(payload.travel_date)}</p>
+      <span class="ref-lbl">رقم الحجز</span>
+      <span class="ref">${esc(payload.booking_id)}</span>
+      <p style="margin-top:16px">احتفظي برقم الحجز ده، هتحتاجيه لو حبيتي تعدّلي أو تلغي.</p>
+    </div>`;
+    confirmBox.classList.remove("hidden");
+    confirmBox.scrollIntoView({behavior:"smooth", block:"nearest"});
+  } catch (err) {
+    booking.classList.remove("hidden");
+    confirmBox.innerHTML = '<div class="err">مش قادرين نأكّد الحجز دلوقتي، جرّبي تاني بعد شوية.</div>';
+    confirmBox.classList.remove("hidden");
+  } finally {
+    btn.disabled = false; btn.textContent = "تأكيد الحجز";
+  }
+});
+</script>
+</body>
+</html>
